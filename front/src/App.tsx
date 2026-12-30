@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Menu } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import type {
   AppData,
   Commitment,
@@ -50,7 +49,6 @@ export default function App() {
   const [data, setData] = useState<AppData>(() => loadAppData());
   const [activeSection, setActiveSection] = useState<NavSection>('overview');
   const [selectedCommitmentId, setSelectedCommitmentId] = useState<string | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Modals
   const [commitmentModal, setCommitmentModal] = useState<{
@@ -89,20 +87,6 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Filtrar elementos por año activo
-  const yearCommitments = useMemo(
-    () => data.commitments.filter((c) => c.year === data.activeYear),
-    [data.commitments, data.activeYear],
-  );
-  const yearInterests = useMemo(
-    () => data.interests.filter((i) => i.year === data.activeYear),
-    [data.interests, data.activeYear],
-  );
-  const yearHabits = useMemo(
-    () => data.habits.filter((h) => h.year === data.activeYear),
-    [data.habits, data.activeYear],
-  );
-
   const handleNavigate = (section: NavSection, focusId?: string) => {
     setActiveSection(section);
     if (section === 'commitments' && focusId) {
@@ -131,6 +115,7 @@ export default function App() {
                 targetDate: values.targetDate || undefined,
                 color: values.color,
                 subGoals: values.subGoals,
+                links: values.links,
                 updatedAt: now,
               }
             : c,
@@ -146,10 +131,11 @@ export default function App() {
         category: values.category,
         priority: values.priority,
         status: values.status,
-        year: data.activeYear,
+        year: new Date().getFullYear(),
         targetDate: values.targetDate || undefined,
         color: values.color,
         subGoals: values.subGoals,
+        links: values.links,
         createdAt: now,
         updatedAt: now,
       };
@@ -277,6 +263,37 @@ export default function App() {
     }));
   };
 
+  const handleAddCommitmentLink = (commitmentId: string, label: string, url: string) => {
+    const now = new Date().toISOString();
+    setData((prev) => ({
+      ...prev,
+      commitments: prev.commitments.map((c) => {
+        if (c.id !== commitmentId) return c;
+        return {
+          ...c,
+          updatedAt: now,
+          links: [...(c.links ?? []), { id: createId('lnk'), label, url }],
+        };
+      }),
+    }));
+    pushToast('Link añadido');
+  };
+
+  const handleDeleteCommitmentLink = (commitmentId: string, linkId: string) => {
+    const now = new Date().toISOString();
+    setData((prev) => ({
+      ...prev,
+      commitments: prev.commitments.map((c) => {
+        if (c.id !== commitmentId) return c;
+        return {
+          ...c,
+          updatedAt: now,
+          links: (c.links ?? []).filter((l) => l.id !== linkId),
+        };
+      }),
+    }));
+  };
+
   // ==================== INTERESES ====================
   const handleSaveInterest = (values: InterestFormValues) => {
     const now = new Date().toISOString();
@@ -289,8 +306,10 @@ export default function App() {
             ? {
                 ...item,
                 ...values,
-                resourceUrl: values.resourceUrl || undefined,
+                resourceUrl: values.links[0]?.url,
+                links: values.links,
                 notes: values.notes || undefined,
+                reminder: values.reminder || undefined,
                 updatedAt: now,
               }
             : item,
@@ -301,9 +320,11 @@ export default function App() {
       const created: Interest = {
         id: createId('int'),
         ...values,
-        resourceUrl: values.resourceUrl || undefined,
+        resourceUrl: values.links[0]?.url,
+        links: values.links,
         notes: values.notes || undefined,
-        year: data.activeYear,
+        reminder: values.reminder || undefined,
+        year: new Date().getFullYear(),
         createdAt: now,
         updatedAt: now,
       };
@@ -357,7 +378,7 @@ export default function App() {
         category: values.category,
         targetPerWeek: values.targetPerWeek,
         cue: values.cue || undefined,
-        year: data.activeYear,
+        year: new Date().getFullYear(),
         logs: {},
         createdAt: now,
         updatedAt: now,
@@ -455,72 +476,33 @@ export default function App() {
   const dialogCopy = confirmDialogCopy();
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row">
+    <div className="min-h-screen">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={(sec) => handleNavigate(sec)}
-        activeYear={data.activeYear}
-        onChangeYear={(year) => setData((prev) => ({ ...prev, activeYear: year }))}
-        counts={{
-          commitments: yearCommitments.length,
-          interests: yearInterests.length,
-          habits: yearHabits.length,
-        }}
         onExportBackup={() => {
           exportAppDataJson(data);
           pushToast('Respaldo JSON descargado');
         }}
         onResetDemo={() => setDeleteTarget({ kind: 'reset' })}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      {/* Cabecera compacta móvil (base responsive para iOS webapp) */}
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[#E6E1D6] bg-[#F7F5F0]/90 backdrop-blur-md px-4 py-3">
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(true)}
-          aria-label="Abrir menú"
-          className="rounded-lg border border-[#E6E1D6] bg-white p-2 text-[#1C1B18]"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-        <div className="flex items-center gap-2">
-          <CalendarDays className="h-5 w-5 text-[#1E4D40]" />
-          <span className="font-display text-lg font-semibold text-[#1C1B18]">
-            Calendar Man
-          </span>
-        </div>
-        <span className="rounded-lg bg-[#E8F0ED] px-2 py-1 text-xs font-semibold text-[#1E4D40] tabular-nums">
-          {data.activeYear}
-        </span>
-      </header>
-
-      {/* Área principal */}
-      <main className="flex-1 min-w-0 px-5 py-6 sm:px-8 lg:px-12 lg:py-10">
-        <div className="mx-auto max-w-[1260px]">
+      {/* Área principal centrada con espacio para el botón flotante de menú */}
+      <main className="min-w-0 px-5 pt-20 pb-12 sm:px-8 lg:px-12 lg:pt-20">
+        <div className="mx-auto max-w-[1160px]">
           {activeSection === 'overview' && (
             <OverviewView
-              activeYear={data.activeYear}
-              commitments={yearCommitments}
-              interests={yearInterests}
-              habits={yearHabits}
+              commitments={data.commitments}
+              interests={data.interests}
+              habits={data.habits}
               onNavigate={handleNavigate}
-              onToggleSubGoal={handleToggleSubGoal}
               onSetHabitLog={handleSetHabitLog}
-              onOpenNewCommitment={() =>
-                setCommitmentModal({ open: true, editing: null })
-              }
-              onOpenNewHabit={() =>
-                setHabitModal({ open: true, editing: null, defaultType: 'bueno' })
-              }
             />
           )}
 
           {activeSection === 'commitments' && (
             <CommitmentsView
-              activeYear={data.activeYear}
-              commitments={yearCommitments}
+              commitments={data.commitments}
               selectedId={selectedCommitmentId}
               onSelect={setSelectedCommitmentId}
               onOpenNew={() => setCommitmentModal({ open: true, editing: null })}
@@ -534,12 +516,14 @@ export default function App() {
               onUpdateSubGoalTitle={handleUpdateSubGoalTitle}
               onDeleteSubGoal={handleDeleteSubGoal}
               onReorderSubGoal={handleReorderSubGoal}
+              onAddLink={handleAddCommitmentLink}
+              onDeleteLink={handleDeleteCommitmentLink}
             />
           )}
 
           {activeSection === 'interests' && (
             <InterestsView
-              interests={yearInterests}
+              interests={data.interests}
               onOpenNew={(defaultStatus = 'en_lista') =>
                 setInterestModal({ open: true, editing: null, defaultStatus })
               }
@@ -557,7 +541,7 @@ export default function App() {
 
           {activeSection === 'habits' && (
             <HabitsView
-              habits={yearHabits}
+              habits={data.habits}
               onOpenNew={(defaultType = 'bueno') =>
                 setHabitModal({ open: true, editing: null, defaultType })
               }
@@ -581,7 +565,6 @@ export default function App() {
         onClose={() => setCommitmentModal({ open: false, editing: null })}
         onSave={handleSaveCommitment}
         initial={commitmentModal.editing}
-        activeYear={data.activeYear}
       />
 
       <InterestModal

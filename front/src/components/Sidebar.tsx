@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard,
   Target,
@@ -6,252 +7,230 @@ import {
   CalendarDays,
   Download,
   RotateCcw,
+  Menu,
   X,
 } from 'lucide-react';
 import type { NavSection } from '../types';
-import { AVAILABLE_YEARS } from '../lib/constants';
-import { getYearCountdown } from '../lib/dates';
 
 interface SidebarProps {
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
-  activeYear: number;
-  onChangeYear: (year: number) => void;
-  counts: {
-    commitments: number;
-    interests: number;
-    habits: number;
-  };
   onExportBackup: () => void;
   onResetDemo: () => void;
-  mobileOpen: boolean;
-  onCloseMobile: () => void;
 }
 
 const NAV_ITEMS: Array<{
   id: NavSection;
   label: string;
-  subtitle: string;
+  code: string;
   icon: typeof LayoutDashboard;
 }> = [
-  {
-    id: 'overview',
-    label: 'Resumen',
-    subtitle: 'Vista general del día',
-    icon: LayoutDashboard,
-  },
-  {
-    id: 'commitments',
-    label: 'Compromisos',
-    subtitle: 'Metas y sub-metas',
-    icon: Target,
-  },
-  {
-    id: 'interests',
-    label: 'Intereses',
-    subtitle: 'Por aprender y explorar',
-    icon: Compass,
-  },
-  {
-    id: 'habits',
-    label: 'Hábitos',
-    subtitle: 'Buenos y malos',
-    icon: Repeat,
-  },
+  { id: 'overview', label: 'Resumen', code: '01', icon: LayoutDashboard },
+  { id: 'commitments', label: 'Compromisos', code: '02', icon: Target },
+  { id: 'interests', label: 'Intereses', code: '03', icon: Compass },
+  { id: 'habits', label: 'Hábitos', code: '04', icon: Repeat },
 ];
 
 export function Sidebar({
   activeSection,
   onSelectSection,
-  activeYear,
-  onChangeYear,
-  counts,
   onExportBackup,
   onResetDemo,
-  mobileOpen,
-  onCloseMobile,
 }: SidebarProps) {
-  const yearInfo = getYearCountdown(activeYear);
+  const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
 
-  const countFor = (id: NavSection) => {
-    if (id === 'commitments') return counts.commitments;
-    if (id === 'interests') return counts.interests;
-    if (id === 'habits') return counts.habits;
-    return null;
+  const clearCloseTimer = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
   };
 
-  const content = (
-    <div className="flex h-full flex-col bg-[#F2EFE8]/95 border-r border-[#E4DEC9]/90 px-4 py-5 select-none">
-      {/* Brand */}
-      <div className="flex items-center justify-between px-2 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1E4D40] text-[#F7F5F0] shadow-sm">
-            <CalendarDays className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="font-display text-lg font-semibold leading-tight text-[#1C1B18] tracking-tight">
-              Calendar Man
-            </div>
-            <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#7A7468]">
-              Almanaque personal
-            </div>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onCloseMobile}
-          aria-label="Cerrar menú"
-          className="lg:hidden rounded-lg p-1.5 text-[#6B665B] hover:bg-[#E6E1D6]/70"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
+  const handleHoverOpen = () => {
+    clearCloseTimer();
+    setOpen(true);
+  };
 
-      {/* Selector de año */}
-      <div className="mb-5 px-1">
-        <div className="flex items-center justify-between rounded-xl bg-white/80 border border-[#E6E1D6] p-1">
-          {AVAILABLE_YEARS.map((year) => {
-            const active = year === activeYear;
-            return (
-              <button
-                key={year}
-                type="button"
-                onClick={() => onChangeYear(year)}
-                className={`flex-1 rounded-lg py-1.5 text-xs font-semibold tabular-nums transition-all cursor-pointer ${
-                  active
-                    ? 'bg-[#1E4D40] text-white shadow-xs'
-                    : 'text-[#6B665B] hover:text-[#1C1B18] hover:bg-[#F2EFE8]'
-                }`}
-              >
-                {year}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+  const handleHoverClose = () => {
+    if (pinned) return;
+    clearCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpen(false);
+    }, 180);
+  };
 
-      {/* Navegación principal */}
-      <nav className="flex-1 space-y-1">
-        <div className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8A8478]">
-          Espacio
-        </div>
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = activeSection === item.id;
-          const badge = countFor(item.id);
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                onSelectSection(item.id);
-                onCloseMobile();
-              }}
-              className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all cursor-pointer ${
-                active
-                  ? 'bg-white text-[#1C1B18] shadow-[0_2px_10px_-4px_rgba(28,27,24,0.12)] border border-[#E6E1D6]'
-                  : 'text-[#5C574D] hover:bg-white/60 hover:text-[#1C1B18] border border-transparent'
-              }`}
-            >
-              <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                  active
-                    ? 'bg-[#E8F0ED] text-[#1E4D40]'
-                    : 'bg-transparent text-[#7A7468]'
-                }`}
-              >
-                <Icon className="h-[18px] w-[18px]" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className={`text-sm leading-tight ${active ? 'font-semibold' : 'font-medium'}`}>
-                  {item.label}
-                </div>
-                <div className="truncate text-[11px] text-[#868074] mt-0.5">
-                  {item.subtitle}
-                </div>
-              </div>
-              {badge !== null && (
-                <span
-                  className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
-                    active
-                      ? 'bg-[#E8F0ED] text-[#1E4D40]'
-                      : 'bg-[#E9E4D8] text-[#6B665B]'
-                  }`}
-                >
-                  {badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
+  const handleTogglePin = () => {
+    clearCloseTimer();
+    if (open && pinned) {
+      setPinned(false);
+      setOpen(false);
+    } else {
+      setPinned(true);
+      setOpen(true);
+    }
+  };
 
-      {/* Progreso del ciclo */}
-      <div className="mt-6 space-y-3">
-        <div className="rounded-xl bg-white/85 border border-[#E6E1D6] p-3.5">
-          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.08em] text-[#868074]">
-            <span>Ciclo {activeYear}</span>
-            <span className="tabular-nums text-[#1E4D40]">{yearInfo.progressPercent}%</span>
-          </div>
-          <div className="mt-1.5 font-display text-base font-medium text-[#1C1B18]">
-            {yearInfo.label}
-          </div>
-          <div className="text-xs text-[#6B665B]">{yearInfo.sublabel}</div>
-          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#ECE7DC]">
-            <div
-              className="h-full rounded-full bg-[#1E4D40] transition-all duration-500"
-              style={{ width: `${Math.max(yearInfo.mode === 'upcoming' ? 4 : 0, yearInfo.progressPercent)}%` }}
-            />
-          </div>
-        </div>
+  const closeAll = () => {
+    clearCloseTimer();
+    setPinned(false);
+    setOpen(false);
+  };
 
-        {/* Estado de datos y acciones */}
-        <div className="px-1 pt-1 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-[11px] text-[#7A7468]">
-            <span className="h-2 w-2 rounded-full bg-[#2F6F4E]" />
-            <span>Almacenamiento local</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={onExportBackup}
-              title="Exportar respaldo JSON"
-              className="rounded-lg p-1.5 text-[#6B665B] hover:bg-white hover:text-[#1C1B18] transition-colors cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={onResetDemo}
-              title="Restaurar datos de ejemplo"
-              className="rounded-lg p-1.5 text-[#6B665B] hover:bg-white hover:text-[#9E3B3B] transition-colors cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeAll();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
+  useEffect(() => {
+    return () => clearCloseTimer();
+  }, []);
+
+  const currentItem = NAV_ITEMS.find((item) => item.id === activeSection);
 
   return (
     <>
-      {/* Desktop rail */}
-      <aside className="hidden lg:block w-[264px] shrink-0 sticky top-0 h-screen">
-        {content}
-      </aside>
+      {/* Botón flotante anguloso (hover en desktop, click/tap en móvil y desktop) */}
+      <div
+        className="fixed top-4 left-4 z-40"
+        onMouseEnter={handleHoverOpen}
+        onMouseLeave={handleHoverClose}
+      >
+        <button
+          type="button"
+          onClick={handleTogglePin}
+          aria-expanded={open}
+          aria-label="Abrir menú de navegación"
+          className={`inline-flex items-center gap-2.5 bg-[#1C1E23]/95 backdrop-blur-md border px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+            open
+              ? 'border-[#6E7582] text-[#F4F4F5]'
+              : 'border-[#353A44] text-[#D4D4D8] hover:border-[#585F6E] hover:text-white'
+          }`}
+        >
+          <span className="flex h-6 w-6 items-center justify-center bg-[#F4F4F5] text-[#141518]">
+            {open && pinned ? (
+              <X className="h-3.5 w-3.5" />
+            ) : (
+              <Menu className="h-3.5 w-3.5" />
+            )}
+          </span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] pr-1">
+            {currentItem?.label ?? 'Menú'}
+          </span>
+        </button>
+      </div>
 
-      {/* Mobile drawer (preparado para responsive / iOS webapp) */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="absolute inset-0 bg-[#1C1B18]/35 backdrop-blur-[2px]"
-            onClick={onCloseMobile}
-          />
-          <aside className="relative w-[272px] max-w-[85vw] h-full shadow-2xl">
-            {content}
-          </aside>
-        </div>
+      {/* Zona sensible sutil en el borde izquierdo para abrir por hover en desktop */}
+      <div
+        aria-hidden="true"
+        className="hidden lg:block fixed top-0 left-0 bottom-0 w-3 z-30"
+        onMouseEnter={handleHoverOpen}
+      />
+
+      {/* Backdrop cuando está fijado por click/tap */}
+      {open && pinned && (
+        <div
+          className="fixed inset-0 z-40 bg-[#0B0C0E]/50 backdrop-blur-[2px] transition-opacity"
+          onClick={closeAll}
+        />
+      )}
+
+      {/* Modal / panel flotante oscuro anguloso */}
+      {open && (
+        <nav
+          aria-label="Navegación principal"
+          onMouseEnter={handleHoverOpen}
+          onMouseLeave={handleHoverClose}
+          className="fixed top-[58px] left-4 z-50 w-[256px] max-w-[calc(100vw-2rem)] bg-[#1A1C21]/98 backdrop-blur-xl border border-[#3E4450] shadow-[0_24px_64px_-12px_rgba(0,0,0,0.85)] animate-modal-in"
+        >
+          {/* Marca */}
+          <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#2F333B]">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center bg-[#F4F4F5] text-[#141518]">
+                <CalendarDays className="h-4 w-4" />
+              </span>
+              <span className="text-sm font-semibold text-[#F4F4F5] tracking-tight">
+                Calendar Man
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={closeAll}
+              aria-label="Cerrar menú"
+              className="p-1 text-[#8B929E] hover:bg-[#2B2F38] hover:text-[#F4F4F5] cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Enlaces */}
+          <div className="p-2 space-y-0.5">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectSection(item.id);
+                    closeAll();
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm transition-colors cursor-pointer border-l-2 ${
+                    active
+                      ? 'bg-[#272B34] border-[#E4E4E7] text-[#F4F4F5] font-medium'
+                      : 'border-transparent text-[#B4B9C2] hover:bg-[#24272E] hover:text-[#F4F4F5]'
+                  }`}
+                >
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      active ? 'text-[#F4F4F5]' : 'text-[#8B929E]'
+                    }`}
+                  />
+                  <span className="flex-1 text-left">{item.label}</span>
+                  <span className="font-mono text-[10px] text-[#6E7582]">{item.code}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Acciones mínimas de datos */}
+          <div className="px-4 py-2.5 border-t border-[#2F333B] bg-[#16181C] flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8B929E] flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 bg-[#8DC2A1]" />
+              Local
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  onExportBackup();
+                  closeAll();
+                }}
+                title="Exportar respaldo JSON"
+                className="p-1.5 text-[#8B929E] hover:bg-[#2B2F38] hover:text-[#F4F4F5] transition-colors cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onResetDemo();
+                  closeAll();
+                }}
+                title="Restaurar datos de ejemplo"
+                className="p-1.5 text-[#8B929E] hover:bg-[#2A1C1C] hover:text-[#D89999] transition-colors cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </nav>
       )}
     </>
   );

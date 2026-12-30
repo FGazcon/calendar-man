@@ -42,31 +42,31 @@ export function Modal({
       aria-labelledby="modal-title"
     >
       <div
-        className="absolute inset-0 bg-[#1C1B18]/35 backdrop-blur-[2px] transition-opacity"
+        className="absolute inset-0 bg-[#0B0C0E]/65 backdrop-blur-[2px] transition-opacity"
         onClick={onClose}
       />
       <div
-        className={`relative w-full ${maxWidthClass} max-h-[88vh] flex flex-col rounded-2xl bg-white border border-[#E6E1D6] shadow-[0_24px_64px_-20px_rgba(28,27,24,0.28)] animate-modal-in overflow-hidden`}
+        className={`relative w-full ${maxWidthClass} max-h-[88vh] flex flex-col bg-[#1C1E23] border border-[#3E4450] shadow-[0_32px_80px_-16px_rgba(0,0,0,0.9)] animate-modal-in overflow-hidden`}
       >
-        <header className="flex items-start justify-between gap-4 px-6 py-5 border-b border-[#EFEAE0]">
+        <header className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#2F333B] bg-[#181A1F]">
           <div>
             <h2
               id="modal-title"
-              className="font-display text-xl font-medium text-[#1C1B18] tracking-tight"
+              className="font-display text-lg font-semibold text-[#F4F4F5] tracking-tight"
             >
               {title}
             </h2>
             {subtitle && (
-              <p className="mt-0.5 text-sm text-[#6B665B]">{subtitle}</p>
+              <p className="mt-0.5 text-xs text-[#B4B9C2]">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar ventana"
-            className="rounded-lg p-1.5 text-[#7A7468] hover:text-[#1C1B18] hover:bg-[#F2EFE8] transition-colors cursor-pointer"
+            className="p-1.5 text-[#8B929E] hover:text-[#F4F4F5] hover:bg-[#2B2F38] transition-colors cursor-pointer"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </header>
         <div className="overflow-y-auto px-6 py-5">{children}</div>

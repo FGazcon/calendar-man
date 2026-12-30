@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Bell,
   Compass,
   ExternalLink,
   LayoutGrid,
@@ -17,6 +18,7 @@ import {
   INTEREST_STATUS_META,
   INTEREST_STATUS_ORDER,
 } from '../../lib/constants';
+import { getInterestLinks } from '../../lib/links';
 import { EmptyState } from '../ui/EmptyState';
 
 interface InterestsViewProps {
@@ -50,7 +52,7 @@ export function InterestsView({
     return true;
   });
 
-  const renderCuriosityDots = (level: 1 | 2 | 3) => (
+  const renderCuriosityBars = (level: 1 | 2 | 3) => (
     <span
       className="inline-flex items-center gap-0.5"
       title={`Curiosidad: ${level === 1 ? 'Ligera' : level === 2 ? 'Alta' : 'Muy alta'}`}
@@ -58,9 +60,7 @@ export function InterestsView({
       {[1, 2, 3].map((dot) => (
         <span
           key={dot}
-          className={`h-1.5 w-1.5 rounded-full ${
-            dot <= level ? 'bg-[#3B5387]' : 'bg-[#DED8CC]'
-          }`}
+          className={`h-2.5 w-1 ${dot <= level ? 'bg-[#D4D4D8]' : 'bg-[#353A44]'}`}
         />
       ))}
     </span>
@@ -68,42 +68,45 @@ export function InterestsView({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[#E6E1D6] pb-5">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[#2F333B] pb-5">
         <div>
-          <h1 className="font-display text-3xl font-medium text-[#1C1B18] tracking-tight">
+          <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8B929E] mb-1.5">
+            / intereses
+          </div>
+          <h1 className="font-display text-3xl font-semibold text-[#F4F4F5]">
             Intereses
           </h1>
-          <p className="mt-1 text-sm text-[#6B665B]">
-            Un espacio tranquilo para guardar temas, habilidades, libros y cursos por descubrir.
+          <p className="mt-1 text-xs text-[#8B929E]">
+            Temas, habilidades, libros y cursos por descubrir con notas y recordatorios.
           </p>
         </div>
         <button
           type="button"
           onClick={() => onOpenNew('en_lista')}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3B5387] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#2F436E] transition-colors shadow-sm cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 bg-[#F4F4F5] px-4 py-2 text-xs font-semibold text-[#141518] hover:bg-white transition-colors cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           Nuevo interés
         </button>
       </header>
 
-      {/* Barra de controles */}
+      {/* Controles */}
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8478]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E7582]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar tema, libro o etiqueta..."
-              className="w-full rounded-xl border border-[#E6E1D6] bg-white pl-9 pr-3 py-2 text-sm text-[#1C1B18] placeholder:text-[#9C9587] focus:border-[#3B5387] focus:outline-none"
+              className="w-full border border-[#2F333B] bg-[#181A1F] pl-8 pr-3 py-2 text-xs text-[#F4F4F5] placeholder:text-[#6E7582] focus:border-[#6E7582] focus:outline-none"
             />
           </div>
           <select
             value={formatFilter}
             onChange={(e) => setFormatFilter(e.target.value as 'todos' | InterestFormat)}
-            className="rounded-xl border border-[#E6E1D6] bg-white px-3 py-2 text-sm text-[#3C3831] focus:border-[#3B5387] focus:outline-none"
+            className="border border-[#2F333B] bg-[#181A1F] px-3 py-2 text-xs text-[#D4D4D8] focus:border-[#6E7582] focus:outline-none"
           >
             <option value="todos">Todos los formatos</option>
             {INTEREST_FORMAT_OPTIONS.map((key) => (
@@ -114,14 +117,14 @@ export function InterestsView({
           </select>
         </div>
 
-        <div className="inline-flex items-center rounded-xl bg-[#EFEAE0] p-1 self-start md:self-auto">
+        <div className="inline-flex items-center border border-[#2F333B] bg-[#181A1F] p-0.5 self-start md:self-auto">
           <button
             type="button"
             onClick={() => setViewMode('board')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               viewMode === 'board'
-                ? 'bg-white text-[#1C1B18] shadow-xs'
-                : 'text-[#6B665B] hover:text-[#1C1B18]'
+                ? 'bg-[#2E323C] text-[#F4F4F5]'
+                : 'text-[#8B929E] hover:text-[#D4D4D8]'
             }`}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
@@ -130,10 +133,10 @@ export function InterestsView({
           <button
             type="button"
             onClick={() => setViewMode('list')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               viewMode === 'list'
-                ? 'bg-white text-[#1C1B18] shadow-xs'
-                : 'text-[#6B665B] hover:text-[#1C1B18]'
+                ? 'bg-[#2E323C] text-[#F4F4F5]'
+                : 'text-[#8B929E] hover:text-[#D4D4D8]'
             }`}
           >
             <List className="h-3.5 w-3.5" />
@@ -145,14 +148,14 @@ export function InterestsView({
       {/* Contenido */}
       {interests.length === 0 ? (
         <EmptyState
-          icon={<Compass className="h-6 w-6" />}
+          icon={<Compass className="h-5 w-5" />}
           title="Tu biblioteca de intereses está vacía"
           description="Anota esas cosas que te generan curiosidad para no perderlas entre pendientes diarios."
           action={
             <button
               type="button"
               onClick={() => onOpenNew('en_lista')}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#3B5387] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#2F436E] cursor-pointer"
+              className="inline-flex items-center gap-2 bg-[#F4F4F5] px-4 py-2 text-xs font-semibold text-[#141518] hover:bg-white cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               Agregar primer interés
@@ -161,7 +164,7 @@ export function InterestsView({
         />
       ) : filtered.length === 0 ? (
         <EmptyState
-          icon={<Search className="h-6 w-6" />}
+          icon={<Search className="h-5 w-5" />}
           title="Sin coincidencias"
           description="No encontramos intereses que coincidan con tu búsqueda o formato seleccionado."
         />
@@ -173,15 +176,15 @@ export function InterestsView({
             return (
               <section
                 key={status}
-                className="rounded-2xl bg-[#F2EFE8]/75 border border-[#E6E1D6] p-3.5 flex flex-col gap-3 min-h-[220px]"
+                className="bg-[#181A1F]/95 border border-[#2F333B] flex flex-col min-h-[220px]"
               >
-                <div className="flex items-center justify-between px-1">
+                <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#2B2F37] bg-[#1E2026]">
                   <div className="flex items-center gap-2">
-                    <span className={`h-2 w-2 rounded-full ${meta.headerAccent}`} />
-                    <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#3C3831]">
+                    <span className={`h-2 w-2 ${meta.headerAccent}`} />
+                    <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#D4D4D8]">
                       {meta.label}
                     </h2>
-                    <span className="rounded-md bg-white/80 border border-[#E2DDD0] px-1.5 py-0.5 text-[10px] font-semibold text-[#6B665B] tabular-nums">
+                    <span className="font-mono text-[10px] text-[#8B929E] tabular-nums">
                       {items.length}
                     </span>
                   </div>
@@ -189,23 +192,23 @@ export function InterestsView({
                     type="button"
                     onClick={() => onOpenNew(status)}
                     title={`Añadir en ${meta.label}`}
-                    className="rounded-lg p-1 text-[#7A7468] hover:bg-white hover:text-[#1C1B18] transition-colors cursor-pointer"
+                    className="p-1 text-[#8B929E] hover:bg-[#2C3039] hover:text-white transition-colors cursor-pointer"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-3.5 w-3.5" />
                   </button>
                 </div>
 
-                <div className="space-y-2.5 flex-1">
+                <div className="p-3 space-y-2.5 flex-1">
                   {items.map((item) => {
                     const cat = CATEGORY_META[item.category];
                     return (
                       <article
                         key={item.id}
-                        className="group rounded-xl bg-white border border-[#E6E1D6] p-3.5 shadow-[0_2px_10px_-6px_rgba(28,27,24,0.12)] hover:border-[#C5D0E6] transition-all space-y-2.5"
+                        className="group bg-[#21242A] border border-[#2F333B] p-3.5 hover:border-[#545B6A] transition-colors space-y-2.5"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <span
-                            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-medium ${cat.badgeClass}`}
+                            className={`inline-flex items-center border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${cat.badgeClass}`}
                           >
                             {cat.label}
                           </span>
@@ -214,7 +217,7 @@ export function InterestsView({
                               type="button"
                               onClick={() => onOpenEdit(item)}
                               aria-label="Editar interés"
-                              className="rounded p-1 text-[#7A7468] hover:bg-[#F2EFE8] hover:text-[#1C1B18] cursor-pointer"
+                              className="p-1 text-[#8B929E] hover:bg-[#313641] hover:text-white cursor-pointer"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -222,7 +225,7 @@ export function InterestsView({
                               type="button"
                               onClick={() => onDelete(item)}
                               aria-label="Eliminar interés"
-                              className="rounded p-1 text-[#7A7468] hover:bg-[#F8ECEC] hover:text-[#9E3B3B] cursor-pointer"
+                              className="p-1 text-[#8B929E] hover:bg-[#2A1C1C] hover:text-[#D89999] cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -230,22 +233,29 @@ export function InterestsView({
                         </div>
 
                         <div>
-                          <h3 className="text-sm font-semibold text-[#1C1B18] leading-snug">
+                          <h3 className="text-sm font-semibold text-[#F4F4F5] leading-snug">
                             {item.title}
                           </h3>
                           {item.description && (
-                            <p className="mt-1 text-xs leading-relaxed text-[#6B665B] line-clamp-3">
+                            <p className="mt-1 text-xs leading-relaxed text-[#A4AAB5] line-clamp-3">
                               {item.description}
                             </p>
                           )}
                         </div>
+
+                        {item.reminder && (
+                          <div className="flex items-start gap-1.5 border border-[#353A44] bg-[#181A1F] px-2.5 py-1.5 font-mono text-[10px] text-[#B4B9C2]">
+                            <Bell className="h-3 w-3 shrink-0 mt-0.5 text-[#8B929E]" />
+                            <span className="leading-snug">{item.reminder}</span>
+                          </div>
+                        )}
 
                         {item.tags.length > 0 && (
                           <div className="flex flex-wrap gap-1">
                             {item.tags.slice(0, 3).map((tag) => (
                               <span
                                 key={tag}
-                                className="rounded-md bg-[#F4F1EA] px-1.5 py-0.5 text-[10px] font-medium text-[#6B665B]"
+                                className="font-mono text-[10px] bg-[#2B2F38] border border-[#383D48] px-1.5 py-0.5 text-[#B4B9C2]"
                               >
                                 #{tag}
                               </span>
@@ -253,36 +263,45 @@ export function InterestsView({
                           </div>
                         )}
 
-                        <div className="pt-2 border-t border-[#F1EDE4] flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 text-[11px] text-[#7A7468]">
+                        {(() => {
+                          const itemLinks = getInterestLinks(item);
+                          if (itemLinks.length === 0) return null;
+                          return (
+                            <div className="flex flex-wrap gap-1.5">
+                              {itemLinks.map((link) => (
+                                <a
+                                  key={link.id}
+                                  href={link.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 border border-[#353A44] bg-[#1A1C21] px-2 py-1 font-mono text-[10px] text-[#D4D4D8] hover:border-[#6E7582] hover:text-white transition-colors"
+                                >
+                                  <ExternalLink className="h-2.5 w-2.5 text-[#8B929E]" />
+                                  <span className="truncate max-w-[140px]">{link.label}</span>
+                                </a>
+                              ))}
+                            </div>
+                          );
+                        })()}
+
+                        <div className="pt-2 border-t border-[#313641] flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 font-mono text-[10px] uppercase text-[#8B929E]">
                             <span>{INTEREST_FORMAT_META[item.format].label}</span>
-                            {renderCuriosityDots(item.curiosity)}
+                            {renderCuriosityBars(item.curiosity)}
                           </div>
-                          {item.resourceUrl && (
-                            <a
-                              href={item.resourceUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              title="Abrir recurso"
-                              className="rounded p-1 text-[#3B5387] hover:bg-[#EDF1F8] transition-colors"
-                            >
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
-                          )}
                         </div>
 
-                        {/* Cambio rápido de columna */}
                         <select
                           value={item.status}
                           onChange={(e) =>
                             onUpdateStatus(item.id, e.target.value as InterestStatus)
                           }
                           aria-label="Cambiar estado"
-                          className="w-full rounded-lg border border-[#ECE7DC] bg-[#FAF8F4] px-2 py-1 text-[11px] font-medium text-[#4C473E] focus:border-[#3B5387] focus:outline-none cursor-pointer"
+                          className="w-full border border-[#2F333B] bg-[#16181C] px-2 py-1 font-mono text-[10px] text-[#B4B9C2] focus:border-[#6E7582] focus:outline-none cursor-pointer"
                         >
                           {INTEREST_STATUS_ORDER.map((st) => (
                             <option key={st} value={st}>
-                              Mover a: {INTEREST_STATUS_META[st].label}
+                              → {INTEREST_STATUS_META[st].label}
                             </option>
                           ))}
                         </select>
@@ -290,8 +309,8 @@ export function InterestsView({
                     );
                   })}
                   {items.length === 0 && (
-                    <div className="rounded-xl border border-dashed border-[#DAD3C4] px-3 py-6 text-center text-[11px] text-[#8A8478]">
-                      Sin elementos aquí
+                    <div className="border border-dashed border-[#2F333B] px-3 py-6 text-center font-mono text-[10px] uppercase tracking-wider text-[#6E7582]">
+                      Vacío
                     </div>
                   )}
                 </div>
@@ -300,52 +319,59 @@ export function InterestsView({
           })}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl bg-white border border-[#E6E1D6]">
+        <div className="overflow-x-auto bg-[#1C1E23]/95 border border-[#2F333B]">
           <table className="w-full text-left border-collapse min-w-[720px]">
             <thead>
-              <tr className="border-b border-[#EFEAE0] bg-[#FAF8F4] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A7468]">
-                <th className="px-5 py-3.5">Interés</th>
-                <th className="px-4 py-3.5">Formato</th>
-                <th className="px-4 py-3.5">Categoría</th>
-                <th className="px-4 py-3.5">Curiosidad</th>
-                <th className="px-4 py-3.5">Estado</th>
-                <th className="px-5 py-3.5 text-right">Acciones</th>
+              <tr className="border-b border-[#2F333B] bg-[#181A1F] font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8B929E]">
+                <th className="px-5 py-3">Interés</th>
+                <th className="px-4 py-3">Formato</th>
+                <th className="px-4 py-3">Categoría</th>
+                <th className="px-4 py-3">Curiosidad</th>
+                <th className="px-4 py-3">Estado</th>
+                <th className="px-5 py-3 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F2EDE4]">
+            <tbody className="divide-y divide-[#2B2F37]">
               {filtered.map((item) => {
                 const cat = CATEGORY_META[item.category];
                 return (
-                  <tr key={item.id} className="hover:bg-[#FCFBF8] transition-colors">
+                  <tr key={item.id} className="hover:bg-[#24272E] transition-colors">
                     <td className="px-5 py-3.5 max-w-sm">
-                      <div className="font-semibold text-sm text-[#1C1B18]">{item.title}</div>
-                      {item.description && (
-                        <div className="mt-0.5 text-xs text-[#6B665B] line-clamp-1">
-                          {item.description}
+                      <div className="font-semibold text-sm text-[#F4F4F5]">{item.title}</div>
+                      {item.reminder ? (
+                        <div className="mt-0.5 flex items-center gap-1 font-mono text-[11px] text-[#B4B9C2]">
+                          <Bell className="h-3 w-3 shrink-0" />
+                          <span className="truncate">{item.reminder}</span>
                         </div>
+                      ) : (
+                        item.description && (
+                          <div className="mt-0.5 text-xs text-[#8B929E] line-clamp-1">
+                            {item.description}
+                          </div>
+                        )
                       )}
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-medium text-[#4C473E]">
+                    <td className="px-4 py-3.5 font-mono text-xs text-[#B4B9C2]">
                       {INTEREST_FORMAT_META[item.format].label}
                     </td>
                     <td className="px-4 py-3.5">
                       <span
-                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${cat.badgeClass}`}
+                        className={`inline-flex items-center border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${cat.badgeClass}`}
                       >
                         {cat.label}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5">{renderCuriosityDots(item.curiosity)}</td>
+                    <td className="px-4 py-3.5">{renderCuriosityBars(item.curiosity)}</td>
                     <td className="px-4 py-3.5">
                       <select
                         value={item.status}
                         onChange={(e) =>
                           onUpdateStatus(item.id, e.target.value as InterestStatus)
                         }
-                        className={`rounded-lg border px-2.5 py-1 text-xs font-semibold cursor-pointer focus:outline-none ${INTEREST_STATUS_META[item.status].badgeClass}`}
+                        className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider cursor-pointer focus:outline-none ${INTEREST_STATUS_META[item.status].badgeClass}`}
                       >
                         {INTEREST_STATUS_ORDER.map((st) => (
-                          <option key={st} value={st} className="bg-white text-[#1C1B18]">
+                          <option key={st} value={st} className="bg-[#1C1E23] text-[#F4F4F5]">
                             {INTEREST_STATUS_META[st].label}
                           </option>
                         ))}
@@ -353,21 +379,23 @@ export function InterestsView({
                     </td>
                     <td className="px-5 py-3.5 text-right">
                       <div className="inline-flex items-center gap-1">
-                        {item.resourceUrl && (
+                        {getInterestLinks(item).slice(0, 2).map((link) => (
                           <a
-                            href={item.resourceUrl}
+                            key={link.id}
+                            href={link.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="rounded-lg p-1.5 text-[#3B5387] hover:bg-[#EDF1F8]"
-                            title="Abrir recurso"
+                            className="inline-flex items-center gap-1 border border-[#353A44] bg-[#22252B] px-2 py-1 font-mono text-[10px] text-[#D4D4D8] hover:border-[#6E7582] hover:text-white"
+                            title={link.url}
                           >
-                            <ExternalLink className="h-4 w-4" />
+                            <ExternalLink className="h-3 w-3" />
+                            <span className="max-w-[90px] truncate">{link.label}</span>
                           </a>
-                        )}
+                        ))}
                         <button
                           type="button"
                           onClick={() => onOpenEdit(item)}
-                          className="rounded-lg p-1.5 text-[#7A7468] hover:bg-[#F2EFE8] hover:text-[#1C1B18] cursor-pointer"
+                          className="p-1.5 text-[#8B929E] hover:bg-[#313641] hover:text-white cursor-pointer"
                           title="Editar"
                         >
                           <Pencil className="h-4 w-4" />
@@ -375,7 +403,7 @@ export function InterestsView({
                         <button
                           type="button"
                           onClick={() => onDelete(item)}
-                          className="rounded-lg p-1.5 text-[#7A7468] hover:bg-[#F8ECEC] hover:text-[#9E3B3B] cursor-pointer"
+                          className="p-1.5 text-[#8B929E] hover:bg-[#2A1C1C] hover:text-[#D89999] cursor-pointer"
                           title="Eliminar"
                         >
                           <Trash2 className="h-4 w-4" />

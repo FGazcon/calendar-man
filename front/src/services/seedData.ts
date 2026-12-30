@@ -32,6 +32,9 @@ export function createSeedData(): AppData {
         year: defaultYear,
         targetDate: '2027-05-15',
         color: 'spruce',
+        links: [
+          { id: 'lnk_10k_1', label: 'Plan de entrenamiento 10K', url: 'https://www.halhigdon.com/training-programs/10k-training/novice-10k/' },
+        ],
         createdAt: now,
         updatedAt: now,
         subGoals: [
@@ -55,6 +58,10 @@ export function createSeedData(): AppData {
         year: defaultYear,
         targetDate: '2027-03-31',
         color: 'cobalt',
+        links: [
+          { id: 'lnk_app_1', label: 'MongoDB Atlas', url: 'https://cloud.mongodb.com/' },
+          { id: 'lnk_app_2', label: 'Render Dashboard', url: 'https://dashboard.render.com/' },
+        ],
         createdAt: now,
         updatedAt: now,
         subGoals: [
@@ -138,7 +145,12 @@ export function createSeedData(): AppData {
         status: 'explorando',
         curiosity: 3,
         resourceUrl: 'https://refactoringui.com/',
+        links: [
+          { id: 'lnk_ui_1', label: 'Refactoring UI', url: 'https://refactoringui.com/' },
+          { id: 'lnk_ui_2', label: 'Tailwind Docs', url: 'https://tailwindcss.com/docs' },
+        ],
         notes: 'Aplicar aprendizajes directamente al diseño responsive de Calendar Man.',
+        reminder: 'Pendiente: revisar capítulo de espaciado y tipografía.',
         tags: ['frontend', 'ui', 'css'],
         year: defaultYear,
         createdAt: now,
@@ -167,6 +179,10 @@ export function createSeedData(): AppData {
         status: 'explorando',
         curiosity: 3,
         notes: 'Comparar Render vs AWS App Runner para el backend.',
+        links: [
+          { id: 'lnk_aws_1', label: 'Docker Getting Started', url: 'https://docs.docker.com/get-started/' },
+        ],
+        reminder: 'Recordatorio: revisar costos gratuitos de Render y AWS antes de desplegar.',
         tags: ['backend', 'cloud', 'devops'],
         year: defaultYear,
         createdAt: now,

@@ -6,6 +6,7 @@ import type {
   Commitment,
   CommitmentStatus,
   Priority,
+  ResourceLink,
   SubGoal,
 } from '../../types';
 import {
@@ -18,6 +19,7 @@ import {
 } from '../../lib/constants';
 import { createId } from '../../lib/dates';
 import { Modal } from '../ui/Modal';
+import { LinksEditor } from '../ui/LinksEditor';
 
 export interface CommitmentFormValues {
   title: string;
@@ -29,6 +31,7 @@ export interface CommitmentFormValues {
   targetDate: string;
   color: AccentColor;
   subGoals: SubGoal[];
+  links: ResourceLink[];
 }
 
 interface CommitmentModalProps {
@@ -36,15 +39,18 @@ interface CommitmentModalProps {
   onClose: () => void;
   onSave: (values: CommitmentFormValues) => void;
   initial?: Commitment | null;
-  activeYear: number;
 }
+
+const inputCls =
+  'w-full border border-[#3A404B] bg-[#16181C] px-3 py-2 text-sm text-[#F4F4F5] placeholder:text-[#6E7582] focus:border-[#6E7582] focus:outline-none transition-colors';
+const labelCls =
+  'block font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8B929E] mb-1.5';
 
 export function CommitmentModal({
   open,
   onClose,
   onSave,
   initial,
-  activeYear,
 }: CommitmentModalProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -55,6 +61,7 @@ export function CommitmentModal({
   const [targetDate, setTargetDate] = useState('');
   const [color, setColor] = useState<AccentColor>('spruce');
   const [subGoals, setSubGoals] = useState<SubGoal[]>([]);
+  const [links, setLinks] = useState<ResourceLink[]>([]);
   const [newStepTitle, setNewStepTitle] = useState('');
 
   useEffect(() => {
@@ -69,6 +76,7 @@ export function CommitmentModal({
       setTargetDate(initial.targetDate ?? '');
       setColor(initial.color);
       setSubGoals([...initial.subGoals].sort((a, b) => a.order - b.order));
+      setLinks(initial.links ?? []);
     } else {
       setTitle('');
       setDescription('');
@@ -76,12 +84,13 @@ export function CommitmentModal({
       setCategory('personal');
       setPriority('media');
       setStatus('en_curso');
-      setTargetDate(`${activeYear}-12-31`);
+      setTargetDate('');
       setColor('spruce');
       setSubGoals([]);
+      setLinks([]);
     }
     setNewStepTitle('');
-  }, [open, initial, activeYear]);
+  }, [open, initial]);
 
   const handleAddDraftStep = () => {
     const trimmed = newStepTitle.trim();
@@ -117,6 +126,7 @@ export function CommitmentModal({
       targetDate,
       color,
       subGoals: subGoals.map((s, idx) => ({ ...s, order: idx })),
+      links,
     });
     onClose();
   };
@@ -125,61 +135,53 @@ export function CommitmentModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={initial ? 'Editar compromiso' : `Nuevo compromiso ${activeYear}`}
+      title={initial ? 'Editar compromiso' : 'Nuevo compromiso'}
       subtitle="Define la meta principal y los pasos concretos para alcanzarla."
       maxWidthClass="max-w-2xl"
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
-            Título del compromiso *
-          </label>
+          <label className={labelCls}>Título del compromiso *</label>
           <input
             type="text"
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ej: Correr 10K sin detenerme"
-            className="w-full rounded-xl border border-[#DDD6C7] bg-[#FCFBF8] px-3.5 py-2.5 text-sm text-[#1C1B18] placeholder:text-[#A19A8C] focus:border-[#1E4D40] focus:bg-white focus:outline-none transition-colors"
+            className={inputCls}
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
-              Descripción
-            </label>
+            <label className={labelCls}>Descripción</label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Qué quieres lograr exactamente..."
-              className="w-full rounded-xl border border-[#DDD6C7] bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#1C1B18] placeholder:text-[#A19A8C] focus:border-[#1E4D40] focus:bg-white focus:outline-none transition-colors resize-none"
+              className={`${inputCls} resize-none`}
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
-              Motivación (opcional)
-            </label>
+            <label className={labelCls}>Motivación (opcional)</label>
             <textarea
               rows={2}
               value={why}
               onChange={(e) => setWhy(e.target.value)}
-              placeholder="Por qué es importante para ti este año..."
-              className="w-full rounded-xl border border-[#DDD6C7] bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#1C1B18] placeholder:text-[#A19A8C] focus:border-[#1E4D40] focus:bg-white focus:outline-none transition-colors resize-none"
+              placeholder="Por qué es importante para ti..."
+              className={`${inputCls} resize-none`}
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
-              Categoría
-            </label>
+            <label className={labelCls}>Categoría</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as Category)}
-              className="w-full rounded-xl border border-[#DDD6C7] bg-[#FCFBF8] px-3 py-2.5 text-sm text-[#1C1B18] focus:border-[#1E4D40] focus:bg-white focus:outline-none"
+              className={inputCls}
             >
               {CATEGORY_OPTIONS.map((key) => (
                 <option key={key} value={key}>
@@ -189,13 +191,11 @@ export function CommitmentModal({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
-              Prioridad
-            </label>
+            <label className={labelCls}>Prioridad</label>
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as Priority)}
-              className="w-full rounded-xl border border-[#DDD6C7] bg-[#FCFBF8] px-3 py-2.5 text-sm text-[#1C1B18] focus:border-[#1E4D40] focus:bg-white focus:outline-none"
+              className={inputCls}
             >
               {(Object.keys(PRIORITY_META) as Priority[]).map((key) => (
                 <option key={key} value={key}>
@@ -205,33 +205,29 @@ export function CommitmentModal({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
-              Fecha objetivo
-            </label>
+            <label className={labelCls}>Fecha objetivo</label>
             <input
               type="date"
               value={targetDate}
               onChange={(e) => setTargetDate(e.target.value)}
-              className="w-full rounded-xl border border-[#DDD6C7] bg-[#FCFBF8] px-3 py-2 text-sm text-[#1C1B18] focus:border-[#1E4D40] focus:bg-white focus:outline-none"
+              className={inputCls}
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
-              Estado
-            </label>
-            <div className="flex items-center gap-1.5 rounded-xl bg-[#F2EFE8] p-1">
+            <label className={labelCls}>Estado</label>
+            <div className="flex items-center border border-[#2F333B] bg-[#16181C] p-0.5">
               {(Object.keys(COMMITMENT_STATUS_META) as CommitmentStatus[]).map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setStatus(st)}
-                  className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                  className={`flex-1 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                     status === st
-                      ? 'bg-white text-[#1C1B18] shadow-xs'
-                      : 'text-[#6B665B] hover:text-[#1C1B18]'
+                      ? 'bg-[#323742] text-[#F4F4F5]'
+                      : 'text-[#8B929E] hover:text-[#D4D4D8]'
                   }`}
                 >
                   {COMMITMENT_STATUS_META[st].label}
@@ -241,9 +237,7 @@ export function CommitmentModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
-              Color de referencia
-            </label>
+            <label className={labelCls}>Color de barra</label>
             <div className="flex items-center gap-2.5 pt-1">
               {ACCENT_OPTIONS.map((key) => {
                 const c = ACCENT_COLORS[key];
@@ -254,8 +248,10 @@ export function CommitmentModal({
                     type="button"
                     title={c.label}
                     onClick={() => setColor(key)}
-                    className={`h-7 w-7 rounded-full transition-transform cursor-pointer ${
-                      selected ? `scale-110 ring-2 ring-offset-2 ${c.ring}` : 'hover:scale-105'
+                    className={`h-6 w-6 transition-transform cursor-pointer border border-black/40 ${
+                      selected
+                        ? `scale-110 ring-2 ring-offset-2 ring-offset-[#1C1E23] ${c.ring}`
+                        : 'hover:scale-105'
                     }`}
                     style={{ backgroundColor: c.solid }}
                   />
@@ -265,14 +261,14 @@ export function CommitmentModal({
           </div>
         </div>
 
-        {/* Sub-metas iniciales (solo en creación o edición rápida) */}
-        <div className="rounded-xl border border-[#EAE5DA] bg-[#FAF8F4] p-4">
+        {/* Sub-metas */}
+        <div className="border border-[#2F333B] bg-[#16181C] p-4">
           <div className="flex items-center justify-between mb-2.5">
-            <label className="text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B]">
-              Sub-metas / pasos ({subGoals.length})
+            <label className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8B929E]">
+              Sub-metas ({subGoals.length})
             </label>
-            <span className="text-[11px] text-[#868074]">
-              También puedes gestionarlas luego desde el detalle
+            <span className="font-mono text-[10px] text-[#6E7582]">
+              Editables luego en el detalle
             </span>
           </div>
 
@@ -280,16 +276,16 @@ export function CommitmentModal({
             {subGoals.map((sg, idx) => (
               <div
                 key={sg.id}
-                className="flex items-center gap-2 rounded-lg bg-white border border-[#E6E1D6] px-3 py-1.5 text-sm"
+                className="flex items-center gap-2.5 bg-[#22252B] border border-[#2F333B] px-3 py-1.5 text-sm"
               >
-                <span className="text-xs font-semibold text-[#8A8478] tabular-nums w-5">
-                  {idx + 1}.
+                <span className="font-mono text-[11px] font-semibold text-[#6E7582] tabular-nums w-5">
+                  {String(idx + 1).padStart(2, '0')}
                 </span>
-                <span className="flex-1 truncate text-[#2E2B25]">{sg.title}</span>
+                <span className="flex-1 truncate text-[#E4E4E7] text-xs">{sg.title}</span>
                 <button
                   type="button"
                   onClick={() => handleRemoveDraftStep(sg.id)}
-                  className="rounded p-1 text-[#8A8478] hover:text-[#9E3B3B] cursor-pointer"
+                  className="p-1 text-[#8B929E] hover:text-[#D89999] cursor-pointer"
                   aria-label="Quitar paso"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -309,13 +305,13 @@ export function CommitmentModal({
                   handleAddDraftStep();
                 }
               }}
-              placeholder="Agregar una sub-meta (Enter para añadir)..."
-              className="flex-1 rounded-lg border border-[#DDD6C7] bg-white px-3 py-2 text-sm text-[#1C1B18] placeholder:text-[#A19A8C] focus:border-[#1E4D40] focus:outline-none"
+              placeholder="Agregar una sub-meta (Enter)..."
+              className="flex-1 border border-[#3A404B] bg-[#16181C] px-3 py-2 text-xs text-[#F4F4F5] placeholder:text-[#6E7582] focus:border-[#6E7582] focus:outline-none"
             />
             <button
               type="button"
               onClick={handleAddDraftStep}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#DDD6C7] bg-white px-3 py-2 text-xs font-semibold text-[#1E4D40] hover:bg-[#E8F0ED] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 border border-[#3A404B] bg-[#252830] px-3 py-2 font-mono text-[11px] font-semibold text-[#F4F4F5] hover:border-[#6E7582] transition-colors cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               Añadir
@@ -323,17 +319,19 @@ export function CommitmentModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#EFEAE0]">
+        <LinksEditor links={links} onChange={setLinks} />
+
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#2F333B]">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#5C574D] hover:bg-[#F2EFE8] transition-colors cursor-pointer"
+            className="border border-[#3A404B] bg-[#252830] px-4 py-2 text-xs font-medium text-[#D4D4D8] hover:border-[#545B6A] cursor-pointer"
           >
             Cancelar
           </button>
           <button
             type="submit"
-            className="rounded-xl bg-[#1E4D40] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#173D32] transition-colors shadow-sm cursor-pointer"
+            className="bg-[#F4F4F5] px-5 py-2 text-xs font-semibold text-[#141518] hover:bg-white transition-colors cursor-pointer"
           >
             {initial ? 'Guardar cambios' : 'Crear compromiso'}
           </button>

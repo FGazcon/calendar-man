@@ -21,6 +21,11 @@ interface HabitModalProps {
   defaultType?: HabitType;
 }
 
+const inputCls =
+  'w-full border border-[#3A404B] bg-[#16181C] px-3 py-2 text-sm text-[#F4F4F5] placeholder:text-[#6E7582] focus:border-[#6E7582] focus:outline-none transition-colors';
+const labelCls =
+  'block font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8B929E] mb-1.5';
+
 export function HabitModal({
   open,
   onClose,
@@ -77,25 +82,22 @@ export function HabitModal({
       maxWidthClass="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Selector Bueno / Malo */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-2">
-            Tipo de hábito
-          </label>
-          <div className="grid grid-cols-2 gap-2.5">
+          <label className={labelCls}>Tipo de hábito</label>
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setType('bueno')}
-              className={`flex items-center gap-2.5 rounded-xl border p-3 text-left transition-all cursor-pointer ${
+              className={`flex items-center gap-2.5 border p-3 text-left transition-colors cursor-pointer ${
                 type === 'bueno'
-                  ? 'bg-[#EAF3EE] border-[#2F6F4E] text-[#1D4A33]'
-                  : 'bg-[#FCFBF8] border-[#E6E1D6] text-[#5C574D] hover:bg-white'
+                  ? 'bg-[#1B2A22] border-[#8DC2A1] text-[#A9D6B9]'
+                  : 'bg-[#181A1F] border-[#353A44] text-[#B4B9C2] hover:border-[#4D5361]'
               }`}
             >
-              <Sprout className="h-5 w-5 shrink-0" />
+              <Sprout className="h-4 w-4 shrink-0" />
               <div>
-                <div className="text-sm font-semibold">Bueno</div>
-                <div className="text-[11px] opacity-80">Construir y repetir</div>
+                <div className="text-xs font-semibold">Bueno</div>
+                <div className="font-mono text-[10px] opacity-75">Construir</div>
               </div>
             </button>
             <button
@@ -104,25 +106,23 @@ export function HabitModal({
                 setType('malo');
                 if (!initial) setTargetPerWeek(7);
               }}
-              className={`flex items-center gap-2.5 rounded-xl border p-3 text-left transition-all cursor-pointer ${
+              className={`flex items-center gap-2.5 border p-3 text-left transition-colors cursor-pointer ${
                 type === 'malo'
-                  ? 'bg-[#F8ECEC] border-[#9E3B3B] text-[#7A2A2A]'
-                  : 'bg-[#FCFBF8] border-[#E6E1D6] text-[#5C574D] hover:bg-white'
+                  ? 'bg-[#2A1C1C] border-[#C47878] text-[#D89999]'
+                  : 'bg-[#181A1F] border-[#353A44] text-[#B4B9C2] hover:border-[#4D5361]'
               }`}
             >
-              <ShieldAlert className="h-5 w-5 shrink-0" />
+              <ShieldAlert className="h-4 w-4 shrink-0" />
               <div>
-                <div className="text-sm font-semibold">Malo</div>
-                <div className="text-[11px] opacity-80">Reducir o evitar</div>
+                <div className="text-xs font-semibold">Malo</div>
+                <div className="font-mono text-[10px] opacity-75">Evitar</div>
               </div>
             </button>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
-            Nombre del hábito *
-          </label>
+          <label className={labelCls}>Nombre del hábito *</label>
           <input
             type="text"
             required
@@ -133,32 +133,28 @@ export function HabitModal({
                 ? 'Ej: Leer 20 minutos antes de dormir'
                 : 'Ej: Scrollear redes en la cama'
             }
-            className="w-full rounded-xl border border-[#DDD6C7] bg-[#FCFBF8] px-3.5 py-2.5 text-sm text-[#1C1B18] placeholder:text-[#A19A8C] focus:border-[#1E4D40] focus:bg-white focus:outline-none"
+            className={inputCls}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
-            Descripción (opcional)
-          </label>
+          <label className={labelCls}>Descripción (opcional)</label>
           <textarea
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Criterio simple para saber si el día contó..."
-            className="w-full rounded-xl border border-[#DDD6C7] bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#1C1B18] placeholder:text-[#A19A8C] focus:border-[#1E4D40] focus:bg-white focus:outline-none resize-none"
+            className={`${inputCls} resize-none`}
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
-              Categoría
-            </label>
+            <label className={labelCls}>Categoría</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as Category)}
-              className="w-full rounded-xl border border-[#DDD6C7] bg-[#FCFBF8] px-3 py-2.5 text-sm text-[#1C1B18] focus:border-[#1E4D40] focus:bg-white focus:outline-none"
+              className={inputCls}
             >
               {CATEGORY_OPTIONS.map((key) => (
                 <option key={key} value={key}>
@@ -168,19 +164,19 @@ export function HabitModal({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
-              {type === 'bueno' ? 'Meta semanal (días)' : 'Días limpios objetivo / semana'}
+            <label className={labelCls}>
+              {type === 'bueno' ? 'Meta semanal (días)' : 'Días limpios / semana'}
             </label>
-            <div className="flex items-center gap-1 rounded-xl bg-[#F2EFE8] p-1">
+            <div className="flex items-center border border-[#2F333B] bg-[#16181C] p-0.5">
               {[1, 2, 3, 4, 5, 6, 7].map((n) => (
                 <button
                   key={n}
                   type="button"
                   onClick={() => setTargetPerWeek(n)}
-                  className={`flex-1 rounded-lg py-1.5 text-xs font-semibold tabular-nums transition-all cursor-pointer ${
+                  className={`flex-1 py-1.5 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
                     targetPerWeek === n
-                      ? 'bg-white text-[#1C1B18] shadow-xs'
-                      : 'text-[#6B665B] hover:text-[#1C1B18]'
+                      ? 'bg-[#383D48] text-[#F4F4F5]'
+                      : 'text-[#8B929E] hover:text-[#D4D4D8]'
                   }`}
                 >
                   {n}
@@ -191,7 +187,7 @@ export function HabitModal({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#6B665B] mb-1.5">
+          <label className={labelCls}>
             {type === 'bueno' ? 'Señal o recordatorio' : 'Disparador y reemplazo'}
           </label>
           <input
@@ -203,24 +199,24 @@ export function HabitModal({
                 ? 'Ej: Justo después del café de la mañana'
                 : 'Ej: Si siento estrés a la tarde, caminar 5 minutos'
             }
-            className="w-full rounded-xl border border-[#DDD6C7] bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#1C1B18] placeholder:text-[#A19A8C] focus:border-[#1E4D40] focus:bg-white focus:outline-none"
+            className={inputCls}
           />
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#EFEAE0]">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#2F333B]">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#5C574D] hover:bg-[#F2EFE8] transition-colors cursor-pointer"
+            className="border border-[#3A404B] bg-[#252830] px-4 py-2 text-xs font-medium text-[#D4D4D8] hover:border-[#545B6A] cursor-pointer"
           >
             Cancelar
           </button>
           <button
             type="submit"
-            className={`rounded-xl px-5 py-2.5 text-sm font-medium text-white transition-colors shadow-sm cursor-pointer ${
+            className={`px-5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               type === 'malo'
-                ? 'bg-[#9E3B3B] hover:bg-[#822E2E]'
-                : 'bg-[#1E4D40] hover:bg-[#173D32]'
+                ? 'bg-[#AC6161] text-white hover:bg-[#C47878]'
+                : 'bg-[#F4F4F5] text-[#141518] hover:bg-white'
             }`}
           >
             {initial ? 'Guardar cambios' : 'Crear hábito'}

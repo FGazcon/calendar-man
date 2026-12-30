@@ -87,6 +87,13 @@ export function formatShortDate(key?: string): string {
   return `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}`;
 }
 
+export function getDaysUntil(dateKey: string): number {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = fromDateKey(dateKey);
+  return Math.round((target.getTime() - today.getTime()) / 86_400_000);
+}
+
 export function formatWeekRange(weekStart: Date): string {
   const end = addDays(weekStart, 6);
   if (weekStart.getMonth() === end.getMonth()) {

@@ -5,6 +5,8 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ExternalLink,
+  Link2,
   Pencil,
   Plus,
   Search,
@@ -20,11 +22,11 @@ import {
   PRIORITY_META,
 } from '../../lib/constants';
 import { formatShortDate } from '../../lib/dates';
+import { getUrlHostname, normalizeUrl } from '../../lib/links';
 import { getCommitmentProgress } from '../../lib/stats';
 import { EmptyState } from '../ui/EmptyState';
 
 interface CommitmentsViewProps {
-  activeYear: number;
   commitments: Commitment[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
@@ -37,10 +39,11 @@ interface CommitmentsViewProps {
   onUpdateSubGoalTitle: (commitmentId: string, subGoalId: string, title: string) => void;
   onDeleteSubGoal: (commitmentId: string, subGoalId: string) => void;
   onReorderSubGoal: (commitmentId: string, subGoalId: string, direction: 'up' | 'down') => void;
+  onAddLink: (commitmentId: string, label: string, url: string) => void;
+  onDeleteLink: (commitmentId: string, linkId: string) => void;
 }
 
 export function CommitmentsView({
-  activeYear,
   commitments,
   selectedId,
   onSelect,
@@ -53,6 +56,8 @@ export function CommitmentsView({
   onUpdateSubGoalTitle,
   onDeleteSubGoal,
   onReorderSubGoal,
+  onAddLink,
+  onDeleteLink,
 }: CommitmentsViewProps) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'todos' | CommitmentStatus>('todos');
@@ -60,6 +65,8 @@ export function CommitmentsView({
   const [newStep, setNewStep] = useState('');
   const [editingStepId, setEditingStepId] = useState<string | null>(null);
   const [editingStepTitle, setEditingStepTitle] = useState('');
+  const [newLinkLabel, setNewLinkLabel] = useState('');
+  const [newLinkUrl, setNewLinkUrl] = useState('');
 
   const filtered = commitments.filter((c) => {
     if (statusFilter !== 'todos' && c.status !== statusFilter) return false;
@@ -89,6 +96,17 @@ export function CommitmentsView({
     setNewStep('');
   };
 
+  const handleAddQuickLink = (e: FormEvent) => {
+    e.preventDefault();
+    if (!selected) return;
+    const normalized = normalizeUrl(newLinkUrl);
+    if (!normalized) return;
+    const label = newLinkLabel.trim() || getUrlHostname(normalized);
+    onAddLink(selected.id, label, normalized);
+    setNewLinkLabel('');
+    setNewLinkUrl('');
+  };
+
   const commitStepEdit = () => {
     if (!selected || !editingStepId) return;
     const trimmed = editingStepTitle.trim();
@@ -109,19 +127,22 @@ export function CommitmentsView({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[#E6E1D6] pb-5">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[#2F333B] pb-5">
         <div>
-          <h1 className="font-display text-3xl font-medium text-[#1C1B18] tracking-tight">
+          <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8B929E] mb-1.5">
+            / compromisos
+          </div>
+          <h1 className="font-display text-3xl font-semibold text-[#F4F4F5]">
             Compromisos
           </h1>
-          <p className="mt-1 text-sm text-[#6B665B]">
-            Divide tus resoluciones de {activeYear} en sub-metas concretas y avanza paso a paso.
+          <p className="mt-1 text-xs text-[#8B929E]">
+            Divide tus resoluciones en sub-metas concretas y avanza paso a paso.
           </p>
         </div>
         <button
           type="button"
           onClick={onOpenNew}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E4D40] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#173D32] transition-colors shadow-sm cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 bg-[#F4F4F5] px-4 py-2 text-xs font-semibold text-[#141518] hover:bg-white transition-colors cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           Nuevo compromiso
@@ -130,7 +151,7 @@ export function CommitmentsView({
 
       {/* Filtros */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1">
           {(['todos', 'en_curso', 'completado', 'pausado'] as const).map((key) => {
             const label =
               key === 'todos' ? 'Todos' : COMMITMENT_STATUS_META[key].label;
@@ -140,18 +161,14 @@ export function CommitmentsView({
                 key={key}
                 type="button"
                 onClick={() => setStatusFilter(key)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#1E4D40] text-white shadow-xs'
-                    : 'bg-white border border-[#E6E1D6] text-[#5C574D] hover:bg-[#F4F1EA]'
+                    ? 'bg-[#2E323C] border-[#6E7582] text-[#F4F4F5]'
+                    : 'bg-[#1C1E23] border-[#2F333B] text-[#B4B9C2] hover:border-[#464C59] hover:text-white'
                 }`}
               >
                 <span>{label}</span>
-                <span
-                  className={`rounded-md px-1.5 py-0.5 text-[10px] tabular-nums ${
-                    active ? 'bg-white/20 text-white' : 'bg-[#F0ECE3] text-[#7A7468]'
-                  }`}
-                >
+                <span className="font-mono text-[10px] text-[#8B929E] tabular-nums">
                   {counts[key]}
                 </span>
               </button>
@@ -159,21 +176,21 @@ export function CommitmentsView({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8478]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E7582]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar meta o sub-meta..."
-              className="w-full rounded-xl border border-[#E6E1D6] bg-white pl-9 pr-3 py-2 text-sm text-[#1C1B18] placeholder:text-[#9C9587] focus:border-[#1E4D40] focus:outline-none"
+              className="w-full border border-[#2F333B] bg-[#181A1F] pl-8 pr-3 py-2 text-xs text-[#F4F4F5] placeholder:text-[#6E7582] focus:border-[#6E7582] focus:outline-none"
             />
           </div>
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as 'todas' | Category)}
-            className="rounded-xl border border-[#E6E1D6] bg-white px-3 py-2 text-sm text-[#3C3831] focus:border-[#1E4D40] focus:outline-none"
+            className="border border-[#2F333B] bg-[#181A1F] px-3 py-2 text-xs text-[#D4D4D8] focus:border-[#6E7582] focus:outline-none"
           >
             <option value="todas">Todas las categorías</option>
             {CATEGORY_OPTIONS.map((key) => (
@@ -188,10 +205,10 @@ export function CommitmentsView({
       {/* Master-Detail */}
       {filtered.length === 0 ? (
         <EmptyState
-          icon={<Target className="h-6 w-6" />}
+          icon={<Target className="h-5 w-5" />}
           title={
             commitments.length === 0
-              ? `Aún no tienes compromisos para ${activeYear}`
+              ? 'Aún no tienes compromisos'
               : 'No hay compromisos con estos filtros'
           }
           description={
@@ -204,18 +221,18 @@ export function CommitmentsView({
               <button
                 type="button"
                 onClick={onOpenNew}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1E4D40] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#173D32] cursor-pointer"
+                className="inline-flex items-center gap-2 bg-[#F4F4F5] px-4 py-2 text-xs font-semibold text-[#141518] hover:bg-white cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
-                Crear mi primer compromiso
+                Crear primer compromiso
               </button>
             ) : undefined
           }
         />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Lista izquierda */}
-          <div className="lg:col-span-5 space-y-3">
+          <div className="lg:col-span-5 space-y-2.5">
             {filtered.map((commitment) => {
               const progress = getCommitmentProgress(commitment);
               const active = selected?.id === commitment.id;
@@ -228,49 +245,49 @@ export function CommitmentsView({
                   key={commitment.id}
                   type="button"
                   onClick={() => onSelect(commitment.id)}
-                  className={`w-full text-left rounded-2xl border p-4 transition-all cursor-pointer relative overflow-hidden ${
+                  className={`w-full text-left border p-4 transition-colors cursor-pointer relative overflow-hidden ${
                     active
-                      ? 'bg-white border-[#1E4D40]/45 shadow-[0_10px_28px_-16px_rgba(28,27,24,0.22)]'
-                      : 'bg-white/80 border-[#E6E1D6] hover:bg-white hover:border-[#CFC6B4]'
+                      ? 'bg-[#24272E] border-[#545B6A]'
+                      : 'bg-[#1C1E23]/95 border-[#2F333B] hover:border-[#464C59]'
                   }`}
                 >
                   <div
-                    className="absolute left-0 top-0 bottom-0 w-1"
+                    className="absolute left-0 top-0 bottom-0 w-0.5"
                     style={{ backgroundColor: active ? accent.solid : 'transparent' }}
                   />
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${cat.badgeClass}`}
+                        className={`inline-flex items-center gap-1.5 border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${cat.badgeClass}`}
                       >
-                        <span className={`h-1.5 w-1.5 rounded-full ${cat.dotClass}`} />
+                        <span className={`h-1.5 w-1.5 ${cat.dotClass}`} />
                         {cat.label}
                       </span>
                       <span
-                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${statusMeta.badgeClass}`}
+                        className={`inline-flex items-center border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${statusMeta.badgeClass}`}
                       >
                         {statusMeta.label}
                       </span>
                     </div>
-                    <span className="font-display text-lg font-medium text-[#1C1B18] tabular-nums">
+                    <span className="font-mono text-sm font-semibold text-[#F4F4F5] tabular-nums">
                       {progress.percent}%
                     </span>
                   </div>
 
-                  <h3 className="mt-2.5 text-[15px] font-semibold text-[#1C1B18] leading-snug">
+                  <h3 className="mt-2.5 text-sm font-semibold text-[#F4F4F5] leading-snug">
                     {commitment.title}
                   </h3>
 
-                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#EFEAE0]">
+                  <div className="mt-3 h-1 w-full bg-[#2B2F37] overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-all duration-500 ${accent.bar}`}
+                      className={`h-full transition-all duration-500 ${accent.bar}`}
                       style={{ width: `${progress.percent}%` }}
                     />
                   </div>
 
-                  <div className="mt-2.5 flex items-center justify-between text-xs text-[#7A7468] tabular-nums">
+                  <div className="mt-2.5 flex items-center justify-between font-mono text-[11px] text-[#8B929E] tabular-nums">
                     <span>
-                      {progress.completed} de {progress.total} sub-metas
+                      {progress.completed}/{progress.total} pasos
                     </span>
                     {commitment.targetDate && (
                       <span className="inline-flex items-center gap-1">
@@ -286,41 +303,41 @@ export function CommitmentsView({
 
           {/* Panel de detalle derecho */}
           {selected && (
-            <section className="lg:col-span-7 lg:sticky lg:top-8 rounded-2xl bg-white border border-[#E6E1D6] overflow-hidden shadow-[0_8px_30px_-20px_rgba(28,27,24,0.2)]">
+            <section className="lg:col-span-7 lg:sticky lg:top-8 bg-[#1C1E23]/95 border border-[#2F333B] overflow-hidden">
               <div
-                className="h-1.5 w-full"
+                className="h-0.5 w-full"
                 style={{ backgroundColor: ACCENT_COLORS[selected.color].solid }}
               />
-              <div className="p-6 space-y-6">
+              <div className="p-6 space-y-5">
                 {/* Cabecera */}
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div className="space-y-2 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium ${CATEGORY_META[selected.category].badgeClass}`}
+                        className={`inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${CATEGORY_META[selected.category].badgeClass}`}
                       >
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${CATEGORY_META[selected.category].dotClass}`}
+                          className={`h-1.5 w-1.5 ${CATEGORY_META[selected.category].dotClass}`}
                         />
                         {CATEGORY_META[selected.category].label}
                       </span>
                       <span
-                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${PRIORITY_META[selected.priority].className}`}
+                        className={`inline-flex items-center border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${PRIORITY_META[selected.priority].className}`}
                       >
-                        Prioridad {PRIORITY_META[selected.priority].label.toLowerCase()}
+                        P: {PRIORITY_META[selected.priority].label}
                       </span>
                       {selected.targetDate && (
-                        <span className="inline-flex items-center gap-1 rounded-md border border-[#E6E1D6] bg-[#FAF8F4] px-2 py-0.5 text-[11px] font-medium text-[#5C574D] tabular-nums">
+                        <span className="inline-flex items-center gap-1 border border-[#353A44] bg-[#181A1F] px-2 py-0.5 font-mono text-[10px] text-[#B4B9C2] tabular-nums">
                           <Calendar className="h-3 w-3" />
-                          Objetivo: {formatShortDate(selected.targetDate)}
+                          {formatShortDate(selected.targetDate)}
                         </span>
                       )}
                     </div>
-                    <h2 className="font-display text-2xl font-medium text-[#1C1B18] leading-snug">
+                    <h2 className="font-display text-xl font-semibold text-[#F4F4F5] leading-snug">
                       {selected.title}
                     </h2>
                     {selected.description && (
-                      <p className="text-sm leading-relaxed text-[#5C574D]">
+                      <p className="text-xs leading-relaxed text-[#B4B9C2]">
                         {selected.description}
                       </p>
                     )}
@@ -330,7 +347,7 @@ export function CommitmentsView({
                     <button
                       type="button"
                       onClick={() => onOpenEdit(selected)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E1D6] bg-white px-3 py-1.5 text-xs font-medium text-[#4C473E] hover:bg-[#F5F2EC] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 border border-[#3A404B] bg-[#252830] px-3 py-1.5 text-xs font-medium text-[#D4D4D8] hover:border-[#545B6A] hover:text-white transition-colors cursor-pointer"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       Editar
@@ -338,7 +355,7 @@ export function CommitmentsView({
                     <button
                       type="button"
                       onClick={() => onDelete(selected)}
-                      className="rounded-lg border border-[#E6E1D6] bg-white p-1.5 text-[#7A7468] hover:border-[#E5C4C4] hover:bg-[#F8ECEC] hover:text-[#9E3B3B] transition-colors cursor-pointer"
+                      className="border border-[#3A404B] bg-[#252830] p-1.5 text-[#8B929E] hover:border-[#573636] hover:bg-[#2A1C1C] hover:text-[#D89999] transition-colors cursor-pointer"
                       aria-label="Eliminar compromiso"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -347,43 +364,43 @@ export function CommitmentsView({
                 </div>
 
                 {selected.why && (
-                  <blockquote className="rounded-xl border-l-2 border-[#1E4D40]/45 bg-[#F8F6F1] px-4 py-3 text-sm italic text-[#4C473E]">
+                  <blockquote className="border-l-2 border-[#545B6A] bg-[#181A1F] px-4 py-3 text-xs italic text-[#B4B9C2]">
                     “{selected.why}”
                   </blockquote>
                 )}
 
-                {/* Selector de estado + barra de progreso */}
+                {/* Estado + barra de progreso */}
                 {(() => {
                   const progress = getCommitmentProgress(selected);
                   const allDone = progress.total > 0 && progress.completed === progress.total;
                   return (
-                    <div className="rounded-xl bg-[#FAF8F4] border border-[#EAE5DA] p-4 space-y-3">
+                    <div className="bg-[#181A1F] border border-[#2B2F37] p-4 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7A7468]">
-                            Progreso actual
+                          <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8B929E]">
+                            Progreso
                           </div>
                           <div className="mt-0.5 flex items-baseline gap-2">
-                            <span className="font-display text-2xl font-medium text-[#1C1B18] tabular-nums">
+                            <span className="font-mono text-2xl font-semibold text-[#F4F4F5] tabular-nums">
                               {progress.percent}%
                             </span>
-                            <span className="text-xs text-[#6B665B] tabular-nums">
-                              ({progress.completed} de {progress.total} pasos)
+                            <span className="font-mono text-[11px] text-[#8B929E] tabular-nums">
+                              ({progress.completed}/{progress.total} pasos)
                             </span>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1 rounded-xl bg-[#ECE7DC] p-1">
+                        <div className="flex items-center border border-[#2F333B] bg-[#22252B] p-0.5">
                           {(Object.keys(COMMITMENT_STATUS_META) as CommitmentStatus[]).map(
                             (st) => (
                               <button
                                 key={st}
                                 type="button"
                                 onClick={() => onUpdateStatus(selected.id, st)}
-                                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                                className={`px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                                   selected.status === st
-                                    ? 'bg-white text-[#1C1B18] shadow-xs'
-                                    : 'text-[#6B665B] hover:text-[#1C1B18]'
+                                    ? 'bg-[#383D48] text-[#F4F4F5]'
+                                    : 'text-[#8B929E] hover:text-[#D4D4D8]'
                                 }`}
                               >
                                 {COMMITMENT_STATUS_META[st].label}
@@ -393,25 +410,25 @@ export function CommitmentsView({
                         </div>
                       </div>
 
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E8E3D8]">
+                      <div className="h-1.5 w-full bg-[#2B2F37] overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ${ACCENT_COLORS[selected.color].bar}`}
+                          className={`h-full transition-all duration-500 ${ACCENT_COLORS[selected.color].bar}`}
                           style={{ width: `${progress.percent}%` }}
                         />
                       </div>
 
                       {allDone && selected.status !== 'completado' && (
-                        <div className="flex items-center justify-between gap-3 rounded-lg bg-[#EAF3EE] border border-[#C6DFCF] px-3 py-2 text-xs text-[#245A3E]">
+                        <div className="flex items-center justify-between gap-3 bg-[#1B2A22] border border-[#345242] px-3 py-2 text-xs text-[#A9D6B9]">
                           <span className="inline-flex items-center gap-1.5 font-medium">
                             <CheckCircle2 className="h-4 w-4" />
-                            ¡Completaste todas las sub-metas!
+                            Todas las sub-metas completadas.
                           </span>
                           <button
                             type="button"
                             onClick={() => onUpdateStatus(selected.id, 'completado')}
-                            className="rounded-md bg-[#2F6F4E] px-2.5 py-1 font-semibold text-white hover:bg-[#245A3E] cursor-pointer"
+                            className="bg-[#8DC2A1] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-[#111E17] hover:bg-[#A9D6B9] cursor-pointer"
                           >
-                            Cerrar como completado
+                            Completar
                           </button>
                         </div>
                       )}
@@ -422,15 +439,15 @@ export function CommitmentsView({
                 {/* Sub-metas paso a paso */}
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#7A7468]">
+                    <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8B929E]">
                       Sub-metas paso a paso
                     </h3>
-                    <span className="text-[11px] text-[#8A8478]">
-                      Ordena con las flechas para priorizar
+                    <span className="font-mono text-[10px] text-[#6E7582]">
+                      Reordena para priorizar
                     </span>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     {[...selected.subGoals]
                       .sort((a, b) => a.order - b.order)
                       .map((step, index, arr) => {
@@ -438,27 +455,27 @@ export function CommitmentsView({
                         return (
                           <div
                             key={step.id}
-                            className={`group flex items-center gap-3 rounded-xl border px-3.5 py-2.5 transition-all ${
+                            className={`group flex items-center gap-3 border px-3 py-2.5 transition-colors ${
                               step.completed
-                                ? 'bg-[#F5F8F5] border-[#DCE7DF]'
-                                : 'bg-white border-[#EAE5DA] hover:border-[#D4CCBA]'
+                                ? 'bg-[#1A261F] border-[#2F4A3B]'
+                                : 'bg-[#22252B] border-[#2F333B] hover:border-[#464C59]'
                             }`}
                           >
                             <button
                               type="button"
                               onClick={() => onToggleSubGoal(selected.id, step.id)}
                               aria-label={step.completed ? 'Marcar pendiente' : 'Marcar completado'}
-                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors cursor-pointer ${
+                              className={`flex h-4 w-4 shrink-0 items-center justify-center border transition-colors cursor-pointer ${
                                 step.completed
-                                  ? 'bg-[#2F6F4E] border-[#2F6F4E] text-white'
-                                  : 'bg-white border-[#CFC8B9] hover:border-[#1E4D40]'
+                                  ? 'bg-[#8DC2A1] border-[#8DC2A1] text-[#111E17]'
+                                  : 'bg-[#16181C] border-[#545B6A] hover:border-[#8DC2A1]'
                               }`}
                             >
-                              {step.completed && <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
+                              {step.completed && <Check className="h-3 w-3" strokeWidth={3} />}
                             </button>
 
-                            <span className="w-5 shrink-0 text-xs font-semibold text-[#9A9385] tabular-nums">
-                              {index + 1}.
+                            <span className="w-5 shrink-0 font-mono text-[10px] text-[#6E7582] tabular-nums">
+                              {String(index + 1).padStart(2, '0')}
                             </span>
 
                             {isEditing ? (
@@ -475,7 +492,7 @@ export function CommitmentsView({
                                     setEditingStepTitle('');
                                   }
                                 }}
-                                className="flex-1 rounded-md border border-[#1E4D40] bg-white px-2 py-1 text-sm text-[#1C1B18] focus:outline-none"
+                                className="flex-1 border border-[#6E7582] bg-[#16181C] px-2 py-1 text-xs text-[#F4F4F5] focus:outline-none"
                               />
                             ) : (
                               <span
@@ -483,22 +500,22 @@ export function CommitmentsView({
                                   setEditingStepId(step.id);
                                   setEditingStepTitle(step.title);
                                 }}
-                                className={`flex-1 text-sm leading-snug ${
+                                className={`flex-1 text-xs leading-snug ${
                                   step.completed
-                                    ? 'line-through text-[#6E7F74]'
-                                    : 'text-[#1C1B18]'
+                                    ? 'line-through text-[#A9D6B9]/60'
+                                    : 'text-[#E4E4E7]'
                                 }`}
                               >
                                 {step.title}
                               </span>
                             )}
 
-                            <div className="flex items-center gap-0.5 opacity-60 group-hover:opacity-100 transition-opacity">
+                            <div className="flex items-center gap-0.5 opacity-50 group-hover:opacity-100 transition-opacity">
                               <button
                                 type="button"
                                 disabled={index === 0}
                                 onClick={() => onReorderSubGoal(selected.id, step.id, 'up')}
-                                className="rounded p-1 text-[#7A7468] hover:bg-[#F2EFE8] hover:text-[#1C1B18] disabled:opacity-25 cursor-pointer disabled:cursor-default"
+                                className="p-1 text-[#8B929E] hover:bg-[#313641] hover:text-white disabled:opacity-25 cursor-pointer disabled:cursor-default"
                                 title="Subir paso"
                               >
                                 <ArrowUp className="h-3.5 w-3.5" />
@@ -507,7 +524,7 @@ export function CommitmentsView({
                                 type="button"
                                 disabled={index === arr.length - 1}
                                 onClick={() => onReorderSubGoal(selected.id, step.id, 'down')}
-                                className="rounded p-1 text-[#7A7468] hover:bg-[#F2EFE8] hover:text-[#1C1B18] disabled:opacity-25 cursor-pointer disabled:cursor-default"
+                                className="p-1 text-[#8B929E] hover:bg-[#313641] hover:text-white disabled:opacity-25 cursor-pointer disabled:cursor-default"
                                 title="Bajar paso"
                               >
                                 <ArrowDown className="h-3.5 w-3.5" />
@@ -518,7 +535,7 @@ export function CommitmentsView({
                                   setEditingStepId(step.id);
                                   setEditingStepTitle(step.title);
                                 }}
-                                className="rounded p-1 text-[#7A7468] hover:bg-[#F2EFE8] hover:text-[#1C1B18] cursor-pointer"
+                                className="p-1 text-[#8B929E] hover:bg-[#313641] hover:text-white cursor-pointer"
                                 title="Editar texto"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
@@ -526,7 +543,7 @@ export function CommitmentsView({
                               <button
                                 type="button"
                                 onClick={() => onDeleteSubGoal(selected.id, step.id)}
-                                className="rounded p-1 text-[#7A7468] hover:bg-[#F8ECEC] hover:text-[#9E3B3B] cursor-pointer"
+                                className="p-1 text-[#8B929E] hover:bg-[#2A1C1C] hover:text-[#D89999] cursor-pointer"
                                 title="Eliminar paso"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -544,14 +561,83 @@ export function CommitmentsView({
                       value={newStep}
                       onChange={(e) => setNewStep(e.target.value)}
                       placeholder="Añadir nueva sub-meta y presionar Enter..."
-                      className="flex-1 rounded-xl border border-[#DDD6C7] bg-[#FCFBF8] px-3.5 py-2.5 text-sm text-[#1C1B18] placeholder:text-[#9C9587] focus:border-[#1E4D40] focus:bg-white focus:outline-none transition-colors"
+                      className="flex-1 border border-[#3A404B] bg-[#16181C] px-3 py-2 text-xs text-[#F4F4F5] placeholder:text-[#6E7582] focus:border-[#6E7582] focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E4D40] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#173D32] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 bg-[#F4F4F5] px-4 py-2 text-xs font-semibold text-[#141518] hover:bg-white transition-colors cursor-pointer"
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-3.5 w-3.5" />
                       Añadir
+                    </button>
+                  </form>
+                </div>
+
+                {/* Links de acceso rápido */}
+                <div className="pt-5 border-t border-[#2F333B]">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8B929E]">
+                      <Link2 className="h-3.5 w-3.5" />
+                      Links de acceso rápido
+                    </h3>
+                    <span className="font-mono text-[10px] text-[#6E7582] tabular-nums">
+                      {(selected.links ?? []).length}
+                    </span>
+                  </div>
+
+                  {(selected.links ?? []).length > 0 && (
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      {(selected.links ?? []).map((link) => (
+                        <div
+                          key={link.id}
+                          className="group/lnk inline-flex items-center border border-[#353A44] bg-[#22252B] hover:border-[#525866] transition-colors"
+                        >
+                          <a
+                            href={link.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#E4E4E7] hover:text-white"
+                          >
+                            <ExternalLink className="h-3 w-3 text-[#8B929E]" />
+                            <span>{link.label}</span>
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteLink(selected.id, link.id)}
+                            aria-label={`Quitar link ${link.label}`}
+                            className="border-l border-[#353A44] px-2 py-1.5 text-[#8B929E] hover:bg-[#2A1C1C] hover:text-[#D89999] transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <form
+                    onSubmit={handleAddQuickLink}
+                    className="grid grid-cols-1 sm:grid-cols-12 gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={newLinkLabel}
+                      onChange={(e) => setNewLinkLabel(e.target.value)}
+                      placeholder="Nombre (opcional)"
+                      className="sm:col-span-4 border border-[#353A44] bg-[#16181C] px-3 py-2 text-xs text-[#F4F4F5] placeholder:text-[#6E7582] focus:border-[#6E7582] focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={newLinkUrl}
+                      onChange={(e) => setNewLinkUrl(e.target.value)}
+                      placeholder="https://... o dominio.com"
+                      className="sm:col-span-6 border border-[#353A44] bg-[#16181C] px-3 py-2 text-xs text-[#F4F4F5] placeholder:text-[#6E7582] focus:border-[#6E7582] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="sm:col-span-2 inline-flex items-center justify-center gap-1 border border-[#353A44] bg-[#22252B] px-3 py-2 font-mono text-[11px] font-semibold text-[#F4F4F5] hover:border-[#6E7582] transition-colors cursor-pointer"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Link
                     </button>
                   </form>
                 </div>

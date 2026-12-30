@@ -57,7 +57,7 @@ export function exportAppDataJson(data: AppData): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `calendar-man-respaldo-${data.activeYear}.json`;
+  a.download = `calendar-man-respaldo.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

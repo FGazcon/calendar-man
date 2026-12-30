@@ -15,6 +15,12 @@ export type AccentColor = 'spruce' | 'terracotta' | 'cobalt' | 'amber' | 'plum' 
 
 export type CommitmentStatus = 'en_curso' | 'completado' | 'pausado';
 
+export interface ResourceLink {
+  id: string;
+  label: string;
+  url: string;
+}
+
 export interface SubGoal {
   id: string;
   title: string;
@@ -35,6 +41,7 @@ export interface Commitment {
   year: number;
   targetDate?: string;
   subGoals: SubGoal[];
+  links?: ResourceLink[];
   color: AccentColor;
   createdAt: string;
   updatedAt: string;
@@ -59,9 +66,12 @@ export interface Interest {
   status: InterestStatus;
   curiosity: 1 | 2 | 3;
   resourceUrl?: string;
+  links?: ResourceLink[];
   notes?: string;
+  /** Espacio pensado para futuras noticias, novedades o recordatorios vinculados al interés. */
+  reminder?: string;
   tags: string[];
-  year: number;
+  year?: number;
   createdAt: string;
   updatedAt: string;
 }

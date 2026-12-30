@@ -1,5 +1,23 @@
 import type { Commitment, Habit } from '../types';
-import { addDays, getTodayKey, toDateKey } from './dates';
+import { addDays, getDaysUntil, getTodayKey, toDateKey } from './dates';
+
+export function getNextCommitmentDeadline(commitments: Commitment[]): {
+  commitment: Commitment;
+  daysLeft: number;
+} | null {
+  const candidates = commitments
+    .filter((c) => c.status === 'en_curso' && Boolean(c.targetDate))
+    .map((c) => ({
+      commitment: c,
+      daysLeft: getDaysUntil(c.targetDate as string),
+    }))
+    .sort((a, b) => a.daysLeft - b.daysLeft);
+
+  if (candidates.length === 0) return null;
+
+  const upcoming = candidates.find((item) => item.daysLeft >= 0);
+  return upcoming ?? candidates[candidates.length - 1];
+}
 
 export function getCommitmentProgress(commitment: Commitment): {
   completed: number;
