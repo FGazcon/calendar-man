@@ -68,30 +68,35 @@ export function InterestsView({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[#2F333B] pb-5">
-        <div>
-          <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8B929E] mb-1.5">
-            / intereses
+      <header className="animate-band">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pb-5">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#8B929E] mb-2.5 flex items-center gap-2.5">
+              <span className="text-[#8DC2A1] font-semibold">03</span>
+              <span className="h-px w-6 bg-[#414652]" />
+              <span>Intereses</span>
+            </div>
+            <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#F2F2F0] tracking-[-0.04em] leading-none">
+              Intereses
+            </h1>
+            <p className="mt-2.5 text-xs text-[#8B929E]">
+              Temas, habilidades, libros y cursos por descubrir con notas, links y recordatorios.
+            </p>
           </div>
-          <h1 className="font-display text-3xl font-semibold text-[#F4F4F5]">
-            Intereses
-          </h1>
-          <p className="mt-1 text-xs text-[#8B929E]">
-            Temas, habilidades, libros y cursos por descubrir con notas y recordatorios.
-          </p>
+          <button
+            type="button"
+            onClick={() => onOpenNew('en_lista')}
+            className="swiss-btn-primary inline-flex items-center justify-center gap-2 bg-[#F2F2F0] px-4 py-2.5 text-xs font-semibold text-[#141518] hover:bg-white cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            Nuevo interés
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => onOpenNew('en_lista')}
-          className="inline-flex items-center justify-center gap-2 bg-[#F4F4F5] px-4 py-2 text-xs font-semibold text-[#141518] hover:bg-white transition-colors cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
-          Nuevo interés
-        </button>
+        <div className="h-px w-full bg-[#3A404B] animate-rule" />
       </header>
 
       {/* Controles */}
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between animate-band stagger-1">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-72">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E7582]" />
@@ -169,7 +174,7 @@ export function InterestsView({
           description="No encontramos intereses que coincidan con tu búsqueda o formato seleccionado."
         />
       ) : viewMode === 'board' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start animate-band stagger-2">
           {INTEREST_STATUS_ORDER.map((status) => {
             const meta = INTEREST_STATUS_META[status];
             const items = filtered.filter((i) => i.status === status);
@@ -319,7 +324,7 @@ export function InterestsView({
           })}
         </div>
       ) : (
-        <div className="overflow-x-auto bg-[#1C1E23]/95 border border-[#2F333B]">
+        <div className="overflow-x-auto bg-[#1C1E23]/95 border border-[#2F333B] animate-band stagger-2">
           <table className="w-full text-left border-collapse min-w-[720px]">
             <thead>
               <tr className="border-b border-[#2F333B] bg-[#181A1F] font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8B929E]">

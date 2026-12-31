@@ -93,41 +93,46 @@ export function HabitsView({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[#2F333B] pb-5">
-        <div>
-          <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8B929E] mb-1.5">
-            / hábitos
+      {/* Header Swiss */}
+      <header className="animate-band">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pb-5">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#8B929E] mb-2.5 flex items-center gap-2.5">
+              <span className="text-[#8DC2A1] font-semibold">04</span>
+              <span className="h-px w-6 bg-[#414652]" />
+              <span>Hábitos</span>
+            </div>
+            <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#F2F2F0] tracking-[-0.04em] leading-none">
+              Hábitos
+            </h1>
+            <p className="mt-2.5 text-xs text-[#8B929E]">
+              Construye rutinas positivas y protege tus rachas evitando malos hábitos.
+            </p>
           </div>
-          <h1 className="font-display text-3xl font-semibold text-[#F4F4F5]">
-            Hábitos
-          </h1>
-          <p className="mt-1 text-xs text-[#8B929E]">
-            Construye rutinas positivas y protege tus rachas evitando malos hábitos.
-          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenNew('malo')}
+              className="swiss-btn-primary inline-flex items-center gap-1.5 border border-[#573636] bg-[#2A1C1C] px-3.5 py-2.5 text-xs font-semibold text-[#D89999] hover:border-[#C47878] cursor-pointer"
+            >
+              <ShieldAlert className="h-3.5 w-3.5" />
+              A evitar
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenNew('bueno')}
+              className="swiss-btn-primary inline-flex items-center gap-1.5 bg-[#F2F2F0] px-4 py-2.5 text-xs font-semibold text-[#141518] hover:bg-white cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              Nuevo hábito
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onOpenNew('malo')}
-            className="inline-flex items-center gap-1.5 border border-[#573636] bg-[#2A1C1C] px-3.5 py-2 text-xs font-semibold text-[#D89999] hover:border-[#C47878] transition-colors cursor-pointer"
-          >
-            <ShieldAlert className="h-3.5 w-3.5" />
-            A evitar
-          </button>
-          <button
-            type="button"
-            onClick={() => onOpenNew('bueno')}
-            className="inline-flex items-center gap-1.5 bg-[#F4F4F5] px-4 py-2 text-xs font-semibold text-[#141518] hover:bg-white transition-colors cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            Nuevo hábito
-          </button>
-        </div>
+        <div className="h-px w-full bg-[#3A404B] animate-rule" />
       </header>
 
       {/* Filtros y navegación semanal */}
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between animate-band stagger-1">
         <div className="flex flex-wrap items-center gap-1">
           {[
             { key: 'todos' as const, label: 'Todos', count: habits.length },
@@ -206,7 +211,7 @@ export function HabitsView({
       ) : (
         <div className="space-y-5">
           {/* Matriz semanal */}
-          <section className="overflow-x-auto bg-[#1C1E23]/95 border border-[#2F333B]">
+          <section className="overflow-x-auto bg-[#1C1E23]/95 border border-[#2F333B] animate-band stagger-2">
             <table className="w-full border-collapse min-w-[820px]">
               <thead>
                 <tr className="border-b border-[#2F333B] bg-[#181A1F]">
@@ -319,7 +324,7 @@ export function HabitsView({
                                     ? 'Cumplido (clic para desmarcar)'
                                     : 'Marcar como cumplido'
                               }
-                              className={`mx-auto flex h-8 w-8 items-center justify-center border transition-colors cursor-pointer ${
+                              className={`mx-auto flex h-8 w-8 items-center justify-center border transition-all duration-150 cursor-pointer active:scale-90 ${
                                 status === 'cumplido'
                                   ? 'bg-[#8DC2A1] border-[#8DC2A1] text-[#111E17] hover:bg-[#A9D6B9]'
                                   : status === 'recaida'
@@ -418,7 +423,7 @@ export function HabitsView({
 
           {/* Detalle mensual del hábito seleccionado */}
           {selectedHabit && (
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <section key={selectedHabit.id} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-band stagger-3">
               <div className="lg:col-span-5 bg-[#1C1E23]/95 border border-[#2F333B] p-6 space-y-4">
                 <div>
                   <span

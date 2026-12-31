@@ -126,31 +126,36 @@ export function CommitmentsView({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[#2F333B] pb-5">
-        <div>
-          <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8B929E] mb-1.5">
-            / compromisos
+      {/* Header Swiss */}
+      <header className="animate-band">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between pb-5">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#8B929E] mb-2.5 flex items-center gap-2.5">
+              <span className="text-[#8DC2A1] font-semibold">02</span>
+              <span className="h-px w-6 bg-[#414652]" />
+              <span>Compromisos</span>
+            </div>
+            <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#F2F2F0] tracking-[-0.04em] leading-none">
+              Compromisos
+            </h1>
+            <p className="mt-2.5 text-xs text-[#8B929E]">
+              Divide tus resoluciones en sub-metas concretas y avanza paso a paso.
+            </p>
           </div>
-          <h1 className="font-display text-3xl font-semibold text-[#F4F4F5]">
-            Compromisos
-          </h1>
-          <p className="mt-1 text-xs text-[#8B929E]">
-            Divide tus resoluciones en sub-metas concretas y avanza paso a paso.
-          </p>
+          <button
+            type="button"
+            onClick={onOpenNew}
+            className="swiss-btn-primary inline-flex items-center justify-center gap-2 bg-[#F2F2F0] px-4 py-2.5 text-xs font-semibold text-[#141518] hover:bg-white cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            Nuevo compromiso
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onOpenNew}
-          className="inline-flex items-center justify-center gap-2 bg-[#F4F4F5] px-4 py-2 text-xs font-semibold text-[#141518] hover:bg-white transition-colors cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
-          Nuevo compromiso
-        </button>
+        <div className="h-px w-full bg-[#3A404B] animate-rule" />
       </header>
 
       {/* Filtros */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between animate-band stagger-1">
         <div className="flex flex-wrap items-center gap-1">
           {(['todos', 'en_curso', 'completado', 'pausado'] as const).map((key) => {
             const label =
@@ -230,7 +235,7 @@ export function CommitmentsView({
           }
         />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-band stagger-2">
           {/* Lista izquierda */}
           <div className="lg:col-span-5 space-y-2.5">
             {filtered.map((commitment) => {
@@ -303,7 +308,7 @@ export function CommitmentsView({
 
           {/* Panel de detalle derecho */}
           {selected && (
-            <section className="lg:col-span-7 lg:sticky lg:top-8 bg-[#1C1E23]/95 border border-[#2F333B] overflow-hidden">
+            <section key={selected.id} className="lg:col-span-7 lg:sticky lg:top-8 bg-[#1C1E23]/95 border border-[#2F333B] overflow-hidden animate-view-enter">
               <div
                 className="h-0.5 w-full"
                 style={{ backgroundColor: ACCENT_COLORS[selected.color].solid }}

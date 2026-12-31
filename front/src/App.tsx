@@ -487,9 +487,9 @@ export default function App() {
         onResetDemo={() => setDeleteTarget({ kind: 'reset' })}
       />
 
-      {/* Área principal centrada con espacio para el botón flotante de menú */}
-      <main className="min-w-0 px-5 pt-20 pb-12 sm:px-8 lg:px-12 lg:pt-20">
-        <div className="mx-auto max-w-[1160px]">
+      {/* Área principal centrada con transición suave entre vistas */}
+      <main className="min-w-0 px-5 pt-22 pb-16 sm:px-8 lg:px-12 lg:pt-20">
+        <div key={activeSection} className="mx-auto max-w-[1160px] animate-view-enter">
           {activeSection === 'overview' && (
             <OverviewView
               commitments={data.commitments}
